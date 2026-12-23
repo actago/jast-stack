@@ -10,7 +10,7 @@ description: >-
 Before following this workflow, read the [T3 multi-harness integration](references/t3-multi-harness.md). It defines provider discovery, delegated review rounds, PR registration, Windows execution, and runtime-specific tools.
 
 
-Modernize the idea, not just the branch. A clean rebase does not prove that the
+Modernize the idea, not just the branch. A clean merge does not prove that the
 PR still belongs in the product.
 
 ## Guardrails
@@ -19,10 +19,13 @@ PR still belongs in the product.
   branch, and any other branch related to your work before starting.
 - Treat existing worktree changes as user-owned. Use a disposable worktree when
   the active worktree is dirty or is being used for other work.
-- Modernizing authorizes rebasing and updating the PR branch. It does not
-  authorize merging, closing, changing the base branch, or expanding scope.
-- Never use an unqualified force push. Update a rebased branch with
-  `--force-with-lease` against the head SHA observed before the rebase.
+- Modernizing authorizes merging the base branch into the PR branch and pushing
+  the result. It does not authorize merging the PR, closing it, changing its
+  base branch, or expanding scope.
+- Never force-push, not even with `--force-with-lease`, and never rebase or
+  amend commits that are already pushed. The actago repositories are mirrored
+  to GitLab. One rewritten branch stops the mirror and the CI for every
+  mirrored repository. "Rebase this PR" means: bring it up to date with a merge.
 - Do not post a PR comment unless the user asked for one. Use the
   `leaving-pr-comments` skill for every comment posted on the user's behalf.
 
@@ -61,33 +64,39 @@ Do not describe a PR as current merely because Git reports no conflicts.
 Use one of these recommendations:
 
 - **MODERNIZE**: the goal is still useful and the implementation remains the
-  right shape. Rebase, resolve conflicts, test, and update the branch.
-- **REWORK**: the goal is still useful, but a mechanical rebase would preserve
+  right shape. Merge the base branch, resolve conflicts, test, and push.
+- **REWORK**: the goal is still useful, but a mechanical update would preserve
   the wrong implementation. Explain the smallest credible rewrite and stop
   before pushing unless the user also asked for that rework.
 - **CLOSE**: the PR is superseded, obsolete, directionally wrong, or no longer
-  worth its cost. Cite concrete evidence and stop. Do not spend time rebasing an
+  worth its cost. Cite concrete evidence and stop. Do not spend time updating an
   obsolete branch, and do not close it without explicit permission.
 
 Be willing to recommend `CLOSE`. Age alone is not evidence, and sunk effort is
 not a reason to keep a PR alive.
 
-## Rebase without losing intent
+## Update without losing intent
 
 For a `MODERNIZE` disposition:
 
 1. Create a safe local branch or disposable worktree at the recorded PR head.
-2. Rebase its commits onto the freshly fetched base branch.
+2. Merge the freshly fetched base branch into it (`git merge origin/<base>`).
 3. Resolve each conflict according to the PR's current intent and the base
    branch's newer invariants. If a conflict reveals a product or architecture
    disagreement, stop and reconsider the disposition instead of guessing.
-4. Compare the pre-rebase and post-rebase commit series with `git range-diff`
-   and inspect the final diff. Confirm that no intentional behavior disappeared
-   and no already-landed behavior was reintroduced.
+4. Compare the PR diff against its base before and after the merge
+   (`git diff <base>...<head>`). Confirm that no intentional behavior
+   disappeared and no already-landed behavior was reintroduced.
 5. Run the repository's focused checks for the touched area. Distinguish real
    failures from pre-existing or infrastructure failures.
-6. Push with `--force-with-lease` tied to the previously observed remote head.
-   If the lease fails, fetch and reassess rather than overwriting new work.
+6. Check that the observed remote head is an ancestor of the result
+   (`git merge-base --is-ancestor <remote-head> HEAD`), then use a plain
+   `git push`. If the push is rejected, fetch, merge the new remote work, and
+   reassess. Never overwrite it.
+
+If a pushed branch was already rewritten, do not rewrite it again. Follow the
+recovery steps in `docs/gitlab-migration/README.md` of the actaOne repository:
+merge the old tip back in as an ancestor and push normally.
 
 Do not merge the PR.
 
@@ -97,7 +106,7 @@ Lead with `MODERNIZE`, `REWORK`, or `CLOSE` and the reason. Then summarize:
 
 - meaningful changes on the base branch;
 - conceptual conflicts or confirmation that none were found;
-- the rebase and push result, if performed;
+- the merge and push result, if performed;
 - checks run and their results;
 - the remaining decision or work, with a link to the PR.
 

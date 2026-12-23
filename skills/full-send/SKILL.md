@@ -19,7 +19,9 @@ assume full autonomy. If they did, everything below applies.
 The user grants you permission to:
 
 - Merge the PR once the merge gate passes.
-- Force-push the PR's own branch with `--force-with-lease` after a rebase.
+- Push to the PR's own branch, with normal pushes only. "Full send" never
+  covers a force push, not even with `--force-with-lease`. Update the branch by
+  merging the default branch into it.
 - Use the test methods that Proof needs, without asking first.
 
 ## Testing permission
@@ -50,8 +52,8 @@ one appears.
    that could. If you are on the default branch, create a branch first.
 2. **Prove it.** Get proof for every change you made. See "Proof".
 3. **Get feedback.** Use the `sol-loop` skill to verify changes.
-4. **File the PR** with the `file-pr` skill. Rebase onto the latest default
-   branch first. Add one short line to the description that says how you proved
+4. **File the PR** with the `file-pr` skill. Merge the latest default
+   branch into yours first. Add one short line to the description that says how you proved
    the change.
 5. **Babysit the PR** with the `babysit-pr` skill. Fix real findings and CI
    failures. Get proof for each fix before you push it.
@@ -113,7 +115,7 @@ Ask only when you cannot continue alone:
 - You cannot prove the change.
 - The merge gate cannot pass, and you cannot fix that yourself.
 - The next step is outside the grant above: deleting data, touching production,
-  changing things outside the repo, closing a PR, or force-pushing any other
+  changing things outside the repo, closing a PR, or force-pushing any
   branch.
 - The goal is ambiguous in a way that changes the result.
 - Another PR makes this one obsolete.
