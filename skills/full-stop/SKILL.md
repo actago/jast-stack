@@ -21,8 +21,9 @@ permission does not apply. The overrides below take precedence.
 
 ## No merging
 
-You may commit, push, rebase, fix conflicts, and use `--force-with-lease` on
-this task's branch. Never merge, enable auto-merge, enter a merge queue, push
+You may commit, push, merge the default branch into this task's branch, and fix
+conflicts. Never force-push, not even with `--force-with-lease`, and never
+rebase pushed commits. Never merge the PR, enable auto-merge, enter a merge queue, push
 to the default branch, bypass branch protection, or delegate those actions.
 
 Disable existing auto-merge and remove the PR from any merge queue before
